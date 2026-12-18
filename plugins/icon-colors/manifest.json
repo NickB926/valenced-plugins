@@ -1,13 +1,14 @@
 {
 	"format": 1,
 	"id": "nickb926.icon-colors",
-	"name": "Icon Colors",
-	"description": "Recolors Discord's icons from a Themes+ theme (the per-icon colors in its \"plus\" section). Paste the theme's link in settings.",
+	"name": "Themes+ Loader",
+	"description": "Loads a Kettu/Vendetta (Themes+) theme from its link the way Kettu did: translates old color names for new Discord, fixes GitHub image links, and applies its per-icon colors.",
 	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
 	"icon": "PaintPaletteIcon",
-	"version": "1.0.0",
+	"version": "2.0.0",
 	"dependencies": {
 		"valenced.api": { "version": ">=1 <2" },
+		"valenced.api.themes": { "version": ">=1 <2" },
 		"discord": { "version": "*" }
 	},
 	"dist": {
