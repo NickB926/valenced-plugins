@@ -26,9 +26,11 @@ export default function SettingsComponent({ api }: Props) {
 		try {
 			const theme = await fetchTheme(url)
 			await storage.set({ url: url.trim(), theme, fetchedAt: Date.now() }, true)
-			registerTheme((api as any).themes, url.trim(), theme)
+			const themes = (api as any).themes
+			if (themes?.registerTheme) registerTheme(themes, url.trim(), theme)
+			else api.plugin.requireReload()
 			setStatus(
-				`Loaded "${theme.name ?? 'theme'}" with ${Object.keys(iconColors(theme)).length} icon colors. Pick it under Settings → Appearance (Themes+ section), then restart Discord.`,
+				`Loaded "${theme.name ?? 'theme'}". ${themes?.registerTheme ? '' : 'Restart Discord, then '}go to Settings → Valenced → Themes → Colors and pick it in the "Themes+ (Kettu)" section.`,
 			)
 		} catch (e) {
 			setStatus(String(e instanceof Error ? e.message : e))
@@ -61,7 +63,7 @@ export default function SettingsComponent({ api }: Props) {
 					<Text variant="body-sm/medium" color="text-muted">
 						{status ||
 							(s.theme
-								? `"${s.theme.name ?? 'Theme'}" loaded, ${icons} icon colors active.`
+								? `"${s.theme.name ?? 'Theme'}" loaded, ${icons} icon colors active. Select it in Settings → Valenced → Themes → Colors ("Themes+ (Kettu)" section).`
 								: 'Paste a Kettu/Vendetta theme link. Its colors and wallpaper appear as a theme you can pick; its Themes+ icon colors apply automatically.')}
 					</Text>
 				</Stack>
