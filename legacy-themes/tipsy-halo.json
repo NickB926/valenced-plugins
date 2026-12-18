@@ -1,0 +1,311 @@
+{
+  "name": "Tipsy Halo",
+  "description": "Plum night, ros\u00e9 pink and champagne gold: a party-goddess mood. Add your own background in the theme file if you like.",
+  "authors": [
+    {
+      "name": "NickB926",
+      "id": "0"
+    }
+  ],
+  "spec": 2,
+  "semanticColors": {
+    "BACKGROUND_PRIMARY": [
+      "#1d1124",
+      "#fff5f8"
+    ],
+    "BACKGROUND_SECONDARY": [
+      "#170d1d",
+      "#fdf0f5"
+    ],
+    "BACKGROUND_SECONDARY_ALT": [
+      "#25162e",
+      "#f7e3ec"
+    ],
+    "BACKGROUND_TERTIARY": [
+      "#120a17",
+      "#fbeef3"
+    ],
+    "BACKGROUND_FLOATING": [
+      "#25162e",
+      "#fff5f8"
+    ],
+    "BACKGROUND_NESTED_FLOATING": [
+      "#2f1c3a",
+      "#f7e3ec"
+    ],
+    "BACKGROUND_MOBILE_PRIMARY": [
+      "#1d1124",
+      "#fff5f8"
+    ],
+    "BACKGROUND_MOBILE_SECONDARY": [
+      "#170d1d",
+      "#fdf0f5"
+    ],
+    "BACKGROUND_MODIFIER_HOVER": [
+      "#ff7eb61a",
+      "#d9578f1a"
+    ],
+    "BACKGROUND_MODIFIER_ACTIVE": [
+      "#ff7eb626",
+      "#d9578f26"
+    ],
+    "BACKGROUND_MODIFIER_SELECTED": [
+      "#ff7eb633",
+      "#d9578f33"
+    ],
+    "BACKGROUND_MODIFIER_ACCENT": [
+      "#3d2850",
+      "#f0d6e3"
+    ],
+    "BACKGROUND_BASE_LOWEST": [
+      "#120a17",
+      "#fbeef3"
+    ],
+    "BACKGROUND_BASE_LOWER": [
+      "#170d1d",
+      "#fdf0f5"
+    ],
+    "BACKGROUND_BASE_LOW": [
+      "#1d1124",
+      "#fff5f8"
+    ],
+    "BACKGROUND_SURFACE_HIGH": [
+      "#25162e",
+      "#fff5f8"
+    ],
+    "BACKGROUND_SURFACE_HIGHER": [
+      "#2f1c3a",
+      "#f7e3ec"
+    ],
+    "BACKGROUND_SURFACE_HIGHEST": [
+      "#3b2449",
+      "#f0d6e3"
+    ],
+    "BACKGROUND_BRAND": [
+      "#ff7eb6",
+      "#d9578f"
+    ],
+    "BACKGROUND_SCRIM": [
+      "#0c0610cc",
+      "#2a123066"
+    ],
+    "CHAT_BACKGROUND": [
+      "#1d1124",
+      "#fff5f8"
+    ],
+    "CHAT_INPUT_CONTAINER_BACKGROUND": [
+      "#170d1d",
+      "#fdf0f5"
+    ],
+    "MOBILE_CHATINPUT_BACKGROUND_DEFAULT": [
+      "#25162e",
+      "#f7e3ec"
+    ],
+    "MOBILE_KEYBOARD_PANEL_BACKGROUND": [
+      "#170d1d",
+      "#fdf0f5"
+    ],
+    "MOBILE_FLOATINGBAR_BACKGROUND": [
+      "#25162e",
+      "#fff5f8"
+    ],
+    "MOBILE_FLOATINGBAR_BACKGROUND_HIGHER": [
+      "#2f1c3a",
+      "#f7e3ec"
+    ],
+    "MOBILE_TOAST_BACKGROUND_DEFAULT": [
+      "#2f1c3a",
+      "#f7e3ec"
+    ],
+    "CHANNEL_BACKGROUND_DEFAULT": [
+      "#170d1d",
+      "#fdf0f5"
+    ],
+    "CARD_PRIMARY_BG": [
+      "#25162e",
+      "#fff5f8"
+    ],
+    "CARD_SECONDARY_BG": [
+      "#2f1c3a",
+      "#f7e3ec"
+    ],
+    "MODAL_BACKGROUND": [
+      "#1d1124",
+      "#fff5f8"
+    ],
+    "BORDER_SUBTLE": [
+      "#3d2850",
+      "#f0d6e3"
+    ],
+    "BORDER_FAINT": [
+      "#3d285080",
+      "#f0d6e380"
+    ],
+    "BORDER_STRONG": [
+      "#5a3a70",
+      "#d8b4c8"
+    ],
+    "TEXT_NORMAL": [
+      "#f6e9f3",
+      "#3a1f3d"
+    ],
+    "TEXT_DEFAULT": [
+      "#f6e9f3",
+      "#3a1f3d"
+    ],
+    "TEXT_STRONG": [
+      "#fff4fb",
+      "#2a1230"
+    ],
+    "TEXT_MUTED": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "TEXT_SUBTLE": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "TEXT_LINK": [
+      "#ffa3d0",
+      "#d9578f"
+    ],
+    "TEXT_BRAND": [
+      "#ff7eb6",
+      "#d9578f"
+    ],
+    "TEXT_POSITIVE": [
+      "#7fe0b0",
+      "#2f9e6a"
+    ],
+    "TEXT_WARNING": [
+      "#ffcf5c",
+      "#b8860b"
+    ],
+    "TEXT_DANGER": [
+      "#ff5c7a",
+      "#c22b4a"
+    ],
+    "TEXT_FEEDBACK_CRITICAL": [
+      "#ff5c7a",
+      "#c22b4a"
+    ],
+    "HEADER_PRIMARY": [
+      "#fff4fb",
+      "#2a1230"
+    ],
+    "HEADER_SECONDARY": [
+      "#f4c86a",
+      "#a77a1c"
+    ],
+    "MOBILE_TEXT_HEADING_PRIMARY": [
+      "#fff4fb",
+      "#2a1230"
+    ],
+    "CHANNEL_NAME": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "CHANNELS_DEFAULT": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "CHANNEL_ICON": [
+      "#8a6f8f",
+      "#7b5a7c"
+    ],
+    "INTERACTIVE_NORMAL": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "INTERACTIVE_HOVER": [
+      "#ff9ccb",
+      "#d9578f"
+    ],
+    "INTERACTIVE_ACTIVE": [
+      "#fff4fb",
+      "#2a1230"
+    ],
+    "INTERACTIVE_MUTED": [
+      "#8a6f8f",
+      "#b9a0bb"
+    ],
+    "INTERACTIVE_ICON_DEFAULT": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "INTERACTIVE_ICON_ACTIVE": [
+      "#ff7eb6",
+      "#d9578f"
+    ],
+    "INTERACTIVE_TEXT_DEFAULT": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "INTERACTIVE_TEXT_ACTIVE": [
+      "#fff4fb",
+      "#2a1230"
+    ],
+    "ICON_DEFAULT": [
+      "#b79ab8",
+      "#7b5a7c"
+    ],
+    "ICON_STRONG": [
+      "#fff4fb",
+      "#2a1230"
+    ],
+    "ICON_FEEDBACK_CRITICAL": [
+      "#ff5c7a",
+      "#c22b4a"
+    ],
+    "STATUS_POSITIVE": [
+      "#7fe0b0",
+      "#2f9e6a"
+    ],
+    "STATUS_WARNING": [
+      "#ffcf5c",
+      "#b8860b"
+    ],
+    "STATUS_DANGER": [
+      "#ff5c7a",
+      "#c22b4a"
+    ],
+    "MENTION_FOREGROUND": [
+      "#ffdf9a",
+      "#8a5d00"
+    ],
+    "MENTION_BACKGROUND": [
+      "#f4c86a26",
+      "#f4c86a40"
+    ],
+    "BACKGROUND_MENTIONED": [
+      "#f4c86a14",
+      "#f4c86a26"
+    ],
+    "BACKGROUND_MENTIONED_HOVER": [
+      "#f4c86a1f",
+      "#f4c86a33"
+    ],
+    "INFO_WARNING_FOREGROUND": [
+      "#ffcf5c",
+      "#b8860b"
+    ],
+    "SCROLLBAR_THIN_THUMB": [
+      "#3d2850",
+      "#f0d6e3"
+    ],
+    "SCROLLBAR_AUTO_THUMB": [
+      "#3d2850",
+      "#f0d6e3"
+    ]
+  },
+  "rawColors": {
+    "BRAND_260": "#ffdf9a",
+    "BRAND_360": "#ff9ccb",
+    "BRAND_400": "#ff9ccb",
+    "BRAND_500": "#ff7eb6",
+    "BRAND_530": "#d9578f",
+    "BRAND_560": "#d9578f",
+    "BRAND_600": "#b8467a",
+    "PLUM_23": "#25162e"
+  }
+}

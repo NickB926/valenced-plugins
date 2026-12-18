@@ -37,3 +37,11 @@ Bump a plugin's `version` in its `manifest.json` to ship an update.
 
 AutoCompress keeps its original logic; `plugins/auto-compress/js/kettu.ts` maps the Kettu APIs it used
 (`findByProps`, `instead`/`before`, `storage`, `showToast`) onto Valenced.
+
+## Themes
+
+**Tipsy Halo** (plum night, rosé pink, champagne gold). Install the community **Legacy Themes** plugin, then import:
+
+```
+https://nickb926.github.io/valenced-plugins/themes/tipsy-halo.json
+```
