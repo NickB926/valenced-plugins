@@ -90,7 +90,11 @@ export function themeBackground(theme: LegacyTheme) {
 	if (!bg?.url || !/^https?:\/\//i.test(bg.url)) return undefined
 	return {
 		path: directUrl(bg.url),
-		opacity: typeof bg.alpha === 'number' ? bg.alpha : undefined,
+		// Kettu: alpha = how visible the image is, with see-through chat on top.
+		// Valenced: surfaces sit over the image at `dimming` (default 0.7, which
+		// hides most of it), so use full image opacity and dim by 1 - alpha.
+		opacity: 1,
+		dimming: typeof bg.alpha === 'number' ? Math.min(1, Math.max(0, 1 - bg.alpha)) : 0.3,
 		blur: typeof bg.blur === 'number' ? bg.blur : undefined,
 	}
 }
