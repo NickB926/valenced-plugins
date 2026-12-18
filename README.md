@@ -20,6 +20,7 @@ Then install the plugins you want from it. Updates come through the same reposit
 | **Hide Chat Buttons** | Hides the gift button, the microphone (voice message) button and custom typing indicators. Each can be switched back on in settings. |
 | **Toast Fix** | Converts old-style pop-ups to the format newer Discord (359+) expects, so code that still uses the old format doesn't crash the app. |
 | **Free Stickers** | Unlocks every sticker in the picker. Stickers you couldn't normally send are posted as an image link (shows as a picture in chat). Animated Lottie stickers can't be sent this way. |
+| **Icon Colors** | Recolors Discord's icons from any Themes+ theme link (its per-icon colors), e.g. Ataraxia. |
 | **AutoCompress** | Keeps uploads under a size limit (default 20MB). Oversized files go to [Gofile](https://gofile.io) with a progress bar, and the link is posted in chat. Blocks Discord's file size pop-up. |
 
 Valenced's own *Better Chat Buttons* plugin also hides the gift/mic buttons, so you don't need both.
@@ -44,4 +45,10 @@ AutoCompress keeps its original logic; `plugins/auto-compress/js/kettu.ts` maps 
 
 ```
 https://nickb926.github.io/valenced-plugins/themes/tipsy-halo.json
+```
+
+**Ataraxia** (by ft.vodka) works as-is: import its own link in Legacy Themes, paste the same link into **Icon Colors** for its icon colors, and import the font pack below in Legacy Themes for its fonts.
+
+```
+https://nickb926.github.io/valenced-plugins/themes/ataraxia-fonts.json
 ```
