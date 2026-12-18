@@ -9,6 +9,8 @@ export interface Settings {
 	call: boolean
 	/** Video call button at the top of DMs and group DMs. */
 	video: boolean
+	/** Call button next to Message on user profiles. */
+	profileCall: boolean
 }
 
-export const DefaultSettings: Settings = { gift: true, voice: true, typing: true, call: true, video: false }
+export const DefaultSettings: Settings = { gift: true, voice: true, typing: true, call: true, video: false, profileCall: true }

@@ -1,5 +1,6 @@
 import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
+import { withName } from '@valenced/modules/finders/filters'
 import { createFilterGenerator } from '@valenced/modules/finders/filters'
 import { after, instead } from '@valenced/patcher'
 import { cloneElement } from 'react'
@@ -21,6 +22,36 @@ const PATHS = {
 }
 
 const Nothing = () => null
+
+const isPressable = (n: any) => isEl(n) && typeof n.props.onPress === 'function'
+
+/**
+ * Profile's "Message / Call" row: the first element (searching down the tree)
+ * with 2+ pressable children; Call is the last of them. Discord reuses
+ * rendered elements, so the path down to the change is copied, not edited.
+ */
+function pruneProfile(node: any, depth = 0): any {
+	if (depth > 12 || !isEl(node)) return node
+	const kids = node.props.children
+	if (Array.isArray(kids)) {
+		const presses = kids.filter(isPressable)
+		if (presses.length >= 2) {
+			const call = presses[presses.length - 1]
+			return cloneElement(node as any, undefined, ...kids.filter(c => c !== call))
+		}
+		for (let i = 0; i < kids.length; i++) {
+			const next = pruneProfile(kids[i], depth + 1)
+			if (next !== kids[i]) {
+				const copy = [...kids]
+				copy[i] = next
+				return cloneElement(node as any, undefined, ...copy)
+			}
+		}
+		return node
+	}
+	const next = pruneProfile(kids, depth + 1)
+	return next === kids ? node : cloneElement(node as any, undefined, next)
+}
 
 // Finds a React.memo() component by the name of the function it wraps.
 const withMemoName = createFilterGenerator<[name: string]>(
@@ -110,6 +141,26 @@ export default plugin<{ jsonStorage: Settings }>({
 						}
 					}),
 				),
+			),
+		)
+
+		// Call button on user profiles.
+		cleanup(
+			getModules(
+				withName<any>('UserProfileContactButtons'),
+				(ns: any) =>
+					cleanup(
+						after(ns, 'default', (rendered: any) => {
+							if (!s().profileCall) return rendered
+							try {
+								return pruneProfile(rendered)
+							} catch (e) {
+								logger.warn(`[HideChatButtons] profile: ${e}`)
+								return rendered
+							}
+						}),
+					),
+				{ returnNamespace: true },
 			),
 		)
 

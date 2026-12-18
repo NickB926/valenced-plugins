@@ -11,7 +11,7 @@ const { TableRowGroup, TableSwitchRow, Text } = Design
 type Props = ComponentProps<PluginSettingsComponent<{ jsonStorage: Settings }>>
 
 export default function SettingsComponent({ api: { jsonStorage: storage } }: Props) {
-	const { gift, voice, typing, call, video } = { ...DefaultSettings, ...storage.use() }
+	const { gift, voice, typing, call, video, profileCall } = { ...DefaultSettings, ...storage.use() }
 
 	return (
 		<ScrollView>
@@ -48,6 +48,14 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 						subLabel="The camera icon next to it."
 						value={video}
 						onValueChange={(video: boolean) => storage.set({ video })}
+					/>
+				</TableRowGroup>
+				<TableRowGroup title="Profiles">
+					<TableSwitchRow
+						label="Hide call button"
+						subLabel="The Call button next to Message on someone's profile."
+						value={profileCall}
+						onValueChange={(profileCall: boolean) => storage.set({ profileCall })}
 					/>
 				</TableRowGroup>
 				<Text variant="body-sm/medium" color="text-muted">
