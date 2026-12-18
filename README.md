@@ -1,0 +1,38 @@
+# NickB926's Valenced plugins
+
+My Kettu plugins, ported to [Valenced](https://valenced.app/).
+
+## Install
+
+In Discord: **Settings → Valenced → Plugins → [+]**, add this repository:
+
+```
+https://nickb926.github.io/valenced-plugins/index.json
+```
+
+Then install the plugins you want from it. Updates come through the same repository.
+
+## Plugins
+
+| Plugin | What it does |
+| --- | --- |
+| **Instagram Embed Fix** | Rewrites instagram.com links you send to your embed server (default `instaview-embed.vercel.app`, changeable in settings) so they show proper previews. |
+| **Hide Chat Buttons** | Hides the gift button, the microphone (voice message) button and custom typing indicators. Each can be switched back on in settings. |
+| **Toast Fix** | Converts old-style pop-ups to the format newer Discord (359+) expects, so code that still uses the old format doesn't crash the app. |
+| **AutoCompress** | Keeps uploads under a size limit (default 20MB). Oversized files go to [Gofile](https://gofile.io) with a progress bar, and the link is posted in chat. Blocks Discord's file size pop-up. |
+
+Valenced's own *Better Chat Buttons* plugin also hides the gift/mic buttons, so you don't need both.
+
+## Building
+
+```sh
+bun install
+bun run release        # build → dist/pool/<id>@<version>.zip + dist/index.json
+bun run serve          # test the repository on your phone over the LAN
+```
+
+Pushing to `main` builds and publishes everything to GitHub Pages (`.github/workflows/deploy.yml`).
+Bump a plugin's `version` in its `manifest.json` to ship an update.
+
+AutoCompress keeps its original logic; `plugins/auto-compress/js/kettu.ts` maps the Kettu APIs it used
+(`findByProps`, `instead`/`before`, `storage`, `showToast`) onto Valenced.

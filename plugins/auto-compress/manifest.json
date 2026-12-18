@@ -1,0 +1,16 @@
+{
+	"format": 1,
+	"id": "nickb926.auto-compress",
+	"name": "AutoCompress",
+	"description": "Keeps uploads under a size limit (default 20MB). Oversized files are uploaded to Gofile with a progress bar and the link is posted in chat. Blocks Discord's file size pop-up.",
+	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
+	"icon": "FileIcon",
+	"version": "4.0.0",
+	"dependencies": {
+		"valenced.api": { "version": ">=1 <2" },
+		"discord": { "version": "*" }
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}

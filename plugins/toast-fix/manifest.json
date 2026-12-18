@@ -1,0 +1,16 @@
+{
+	"format": 1,
+	"id": "nickb926.toast-fix",
+	"name": "Toast Fix",
+	"description": "Converts old-style pop-ups ({ content, icon: number }) to the format newer Discord (359+) expects, so plugins that still use the old one don't crash the app.",
+	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
+	"icon": "CircleInformationIcon",
+	"version": "2.0.0",
+	"dependencies": {
+		"valenced.api": { "version": ">=1 <2" },
+		"discord": { "version": "*" }
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}

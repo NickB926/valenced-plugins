@@ -1,0 +1,16 @@
+{
+	"format": 1,
+	"id": "nickb926.instagram-links",
+	"name": "Instagram Embed Fix",
+	"description": "Rewrites instagram.com links you send to an embed server so they show proper previews with every image.",
+	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
+	"icon": "LinkIcon",
+	"version": "2.0.0",
+	"dependencies": {
+		"valenced.api": { "version": ">=1 <2" },
+		"discord": { "version": "*" }
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
