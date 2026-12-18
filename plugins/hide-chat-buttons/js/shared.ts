@@ -5,6 +5,10 @@ export interface Settings {
 	voice: boolean
 	/** Custom typing indicators + the sheet that opens when you tap one. */
 	typing: boolean
+	/** Voice call button at the top of DMs and group DMs. */
+	call: boolean
+	/** Video call button at the top of DMs and group DMs. */
+	video: boolean
 }
 
-export const DefaultSettings: Settings = { gift: true, voice: true, typing: true }
+export const DefaultSettings: Settings = { gift: true, voice: true, typing: true, call: true, video: false }

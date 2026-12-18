@@ -11,7 +11,7 @@ const { TableRowGroup, TableSwitchRow, Text } = Design
 type Props = ComponentProps<PluginSettingsComponent<{ jsonStorage: Settings }>>
 
 export default function SettingsComponent({ api: { jsonStorage: storage } }: Props) {
-	const { gift, voice, typing } = { ...DefaultSettings, ...storage.use() }
+	const { gift, voice, typing, call, video } = { ...DefaultSettings, ...storage.use() }
 
 	return (
 		<ScrollView>
@@ -36,8 +36,22 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 						onValueChange={(typing: boolean) => storage.set({ typing })}
 					/>
 				</TableRowGroup>
+				<TableRowGroup title="Top of DMs">
+					<TableSwitchRow
+						label="Hide call button"
+						subLabel="The phone icon at the top of DMs and group DMs."
+						value={call}
+						onValueChange={(call: boolean) => storage.set({ call })}
+					/>
+					<TableSwitchRow
+						label="Hide video call button"
+						subLabel="The camera icon next to it."
+						value={video}
+						onValueChange={(video: boolean) => storage.set({ video })}
+					/>
+				</TableRowGroup>
 				<Text variant="body-sm/medium" color="text-muted">
-					Changes show the next time the chat box redraws (switch channels).
+					Changes show the next time the chat redraws (switch channels).
 				</Text>
 			</Page>
 		</ScrollView>

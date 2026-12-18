@@ -1,5 +1,8 @@
 import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
-import { instead } from '@valenced/patcher'
+import { getModules } from '@valenced/modules/finders'
+import { createFilterGenerator } from '@valenced/modules/finders/filters'
+import { after, instead } from '@valenced/patcher'
+import { cloneElement } from 'react'
 import { React, ReactJSXRuntime } from '@valenced/react'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
@@ -18,6 +21,29 @@ const PATHS = {
 }
 
 const Nothing = () => null
+
+// Finds a React.memo() component by the name of the function it wraps.
+const withMemoName = createFilterGenerator<[name: string]>(
+	([name], _id, exports: any) => typeof exports?.type === 'function' && exports.type.name === name,
+	([name]) => `nickb926.hide-chat-buttons.memoName(${name})`,
+)
+
+const isEl = (n: any): n is { props: any } =>
+	typeof n === 'object' && n !== null && n.$$typeof !== undefined && typeof n.props === 'object'
+
+/**
+ * The DM header's button row: of its pressable buttons, only call and video
+ * take a `disabled` prop, and call comes first.
+ */
+function pruneDmHeader(root: any, hideCall: boolean, hideVideo: boolean) {
+	if (!isEl(root) || !Array.isArray(root.props.children)) return root
+	const kids: any[] = root.props.children
+	const toggles = kids.filter(c => isEl(c) && typeof c.props.onPress === 'function' && 'disabled' in c.props)
+	const drop = [hideCall && toggles[0], hideVideo && toggles[1]].filter(Boolean)
+	if (!drop.length) return root
+	const kept = kids.filter(c => !drop.includes(c))
+	return kept.length ? cloneElement(root as any, undefined, ...kept) : root
+}
 
 export default plugin<{ jsonStorage: Settings }>({
 	jsonStorage: {
@@ -69,6 +95,24 @@ export default plugin<{ jsonStorage: Settings }>({
 			)
 		}
 
+		// Call / video buttons at the top of DMs.
+		cleanup(
+			getModules(withMemoName('PrivateChannelButtons'), (comp: any) =>
+				cleanup(
+					after(comp, 'type', (rendered: any) => {
+						const { call, video } = s()
+						if (!call && !video) return rendered
+						try {
+							return pruneDmHeader(rendered, call, video)
+						} catch (e) {
+							logger.warn(`[HideChatButtons] DM header: ${e}`)
+							return rendered
+						}
+					}),
+				),
+			),
+		)
+
 		// Tapping the typing indicator opens this sheet; make the tap do nothing.
 		cleanup(
 			getModuleWithImportedPath<any>(PATHS.typingSheet, sheet => {
@@ -91,6 +135,10 @@ export default plugin<{ jsonStorage: Settings }>({
 				)
 			}),
 		)
+	},
+	// Discord keeps what it already drew; a reload brings the buttons back.
+	stop({ plugin: self }) {
+		self.requireReload()
 	},
 	SettingsComponent,
 })
