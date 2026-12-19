@@ -1,4 +1,5 @@
 import { ToastActionCreators } from '@valenced/discord/actions'
+import { Clipboard } from '@valenced/externals/react-native-clipboard'
 import { Stores } from '@valenced/discord/flux'
 import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
@@ -91,6 +92,37 @@ export default plugin<{ jsonStorage: Settings }>({
 	start({ cleanup, jsonStorage, logger, plugin: self }) {
 		for (const k of Object.keys(status)) delete status[k]
 		found.length = 0
+
+		// Diagnostics: once per session, copy what we saw to the clipboard
+		// (the picker's props and Discord's sticker functions) and say so.
+		let rowSample: unknown
+		let reported = false
+		const sendReport = () => {
+			if (reported) return
+			reported = true
+			try {
+				Clipboard.setString(
+					JSON.stringify({ v: '1.2.1', status, found: [...new Set(found)], row: rowSample }),
+				)
+				ToastActionCreators.open('nickb926.free-stickers.report', {
+					text: 'Free Stickers: report copied. Paste it to Claude.',
+				})
+			} catch (e) {
+				logger.warn(`[FreeStickers] report: ${e}`)
+			}
+		}
+		const fallback = setTimeout(sendReport, 90_000)
+		cleanup(() => clearTimeout(fallback))
+		const sampleRow = (props: any) => {
+			if (rowSample || !props || typeof props !== 'object') return
+			const first = Array.isArray(props.stickers) ? props.stickers[0] : props.sticker
+			rowSample = {
+				props: safeKeys(props),
+				sticker: first && typeof first === 'object' ? safeKeys(first) : typeof first,
+				available: first?.available,
+			}
+			setTimeout(sendReport, 3000)
+		}
 
 		// Record an error without letting it reach Valenced (which would turn the plugin off).
 		const report = (label: string, e: unknown) => {
@@ -215,7 +247,7 @@ export default plugin<{ jsonStorage: Settings }>({
 								safe(name, () =>
 									cleanup(
 										before(Row, 'default', args => [
-											unlockProps(args[0]),
+											(sampleRow(args[0]), unlockProps(args[0])),
 											...args.slice(1),
 										]),
 									),
@@ -224,7 +256,7 @@ export default plugin<{ jsonStorage: Settings }>({
 								safe(name, () =>
 									cleanup(
 										before(Row.default, 'type', args => [
-											unlockProps(args[0]),
+											(sampleRow(args[0]), unlockProps(args[0])),
 											...args.slice(1),
 										]),
 									),
