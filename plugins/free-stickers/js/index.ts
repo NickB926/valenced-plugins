@@ -99,7 +99,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		let rowSample: unknown
 		/** Report text: what we patched, Discord's sticker functions, a picker row sample. */
 		const reportText = () =>
-			JSON.stringify({ v: '1.3.0', status, found: [...new Set(found)], row: rowSample ?? null })
+			JSON.stringify({ v: '1.3.1', status, found: [...new Set(found)], row: rowSample ?? null })
 		const showReport = () => {
 			const text = reportText()
 			try {
@@ -159,12 +159,31 @@ export default plugin<{ jsonStorage: Settings }>({
 			const reallySendable = (sticker: Sticker, channel: any) => {
 				if (sticker.pack_id) return true // Discord's own stickers: free for all
 				if (!sticker.guild_id) return true
-				if (sticker.guild_id === channel?.guild_id) return true
-				try {
-					return !!canUseEverywhere?.()
-				} catch {
-					return false
+				// Server stickers only work in their own server without Nitro.
+				// (Nitro checks are faked by us and Fake Nitro, so they can't be trusted here.)
+				return sticker.guild_id === channel?.guild_id
+			}
+
+			/** Splits sticker ids into ones Discord accepts and image links for the rest. */
+			const splitStickers = (channelId: string, ids: string[]) => {
+				const channel = store('ChannelStore')?.getChannel?.(channelId)
+				const size = jsonStorage.cache?.size ?? DefaultSettings.size
+				const keep: string[] = []
+				const links: string[] = []
+				for (const id of ids) {
+					const sticker: Sticker | undefined = store('StickersStore')?.getStickerById?.(id)
+					if (!sticker || reallySendable(sticker, channel)) {
+						keep.push(id)
+						continue
+					}
+					const url = stickerUrl(sticker, size)
+					if (url) links.push(url)
+					else
+						ToastActionCreators.open('nickb926.free-stickers.lottie', {
+							text: `"${sticker.name}" is an animated Lottie sticker and can't be sent as a link`,
+						})
 				}
+				return { keep, links }
 			}
 
 			/** Every function in a module whose name says it decides sendability/lock. */
@@ -267,16 +286,36 @@ export default plugin<{ jsonStorage: Settings }>({
 					withProps<MessageActions>('sendMessage', 'sendStickers'),
 					guard('sending', (Actions: MessageActions) =>
 						safe('sending', () => {
+							const origSendMessage: Fn | undefined = Actions.sendMessage
 							cleanup(
 								// Typing "fsreport" shows the diagnostic report instead of sending.
-								instead(Actions, 'sendMessage', function (this: unknown, args: any[], orig: Fn) {
-									const msg = args[1]
+								instead(Actions, 'sendMessage', async function (this: unknown, args: any[], orig: Fn) {
+									const [channelId, msg, , extra] = args
 									const content = typeof msg === 'string' ? msg : msg?.content
 									if (typeof content === 'string' && content.trim().toLowerCase() === 'fsreport') {
 										showReport()
-										return Promise.resolve()
+										return
 									}
-									return Reflect.apply(orig, this, args)
+
+									// Stickers can also ride along on a normal message.
+									const holder =
+										Array.isArray(extra?.stickerIds) ? [extra, 'stickerIds']
+										: Array.isArray(msg?.sticker_ids) ? [msg, 'sticker_ids']
+										: Array.isArray(msg?.stickerIds) ? [msg, 'stickerIds']
+										: null
+									if (!holder || !holder[0][holder[1]].length) return Reflect.apply(orig, this, args)
+
+									status['last send'] = `sendMessage.${holder[1]}`
+									const { keep, links } = splitStickers(channelId, holder[0][holder[1]])
+									if (!links.length) return Reflect.apply(orig, this, args)
+
+									const next = [...args]
+									const copy = { ...holder[0], [holder[1]]: keep }
+									if (holder[0] === extra) next[3] = copy
+									else next[1] = copy
+									const text = [typeof content === 'string' ? content.trim() : '', ...links].filter(Boolean).join('\n')
+									next[1] = typeof next[1] === 'string' ? text : { ...next[1], content: text }
+									return Reflect.apply(orig, this, next)
 								}),
 							)
 							cleanup(
@@ -285,40 +324,18 @@ export default plugin<{ jsonStorage: Settings }>({
 									'sendStickers',
 									async function (this: unknown, args: any[], orig: Fn) {
 										const [channelId, stickerIds, , extra] = args
-										const channel =
-											store('ChannelStore')?.getChannel?.(channelId)
-										if (!channel || !Array.isArray(stickerIds))
-											return Reflect.apply(orig, this, args)
-
-										const size = jsonStorage.cache?.size ?? DefaultSettings.size
-										const keep: string[] = []
-										const links: string[] = []
-										for (const id of stickerIds) {
-											const sticker: Sticker | undefined =
-												store('StickersStore')?.getStickerById?.(id)
-											if (!sticker || reallySendable(sticker, channel)) {
-												keep.push(id)
-												continue
-											}
-											const url = stickerUrl(sticker, size)
-											if (url) links.push(url)
-											else
-												ToastActionCreators.open(
-													'nickb926.free-stickers.lottie',
-													{
-														text: `"${sticker.name}" is an animated Lottie sticker and can't be sent as a link`,
-													},
-												)
-										}
+										if (!Array.isArray(stickerIds)) return Reflect.apply(orig, this, args)
+										status['last send'] = 'sendStickers'
+										const { keep, links } = splitStickers(channelId, stickerIds)
 
 										let sent: unknown
 										if (links.length)
-											sent = await Actions.sendMessage(
+											sent = await Reflect.apply(origSendMessage ?? Actions.sendMessage, Actions, [
 												channelId,
 												{ content: links.join('\n') },
 												undefined,
 												extra ?? {},
-											)
+											])
 										if (keep.length)
 											return Reflect.apply(orig, this, [
 												channelId,
