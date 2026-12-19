@@ -1,9 +1,9 @@
 import { ToastActionCreators } from '@valenced/discord/actions'
 import { Stores } from '@valenced/discord/flux'
+import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import { ReactJSXRuntime } from '@valenced/react'
+import { before, instead } from '@valenced/patcher'
 import SettingsComponent from './settings'
 import { DefaultSettings, isSticker, stickerUrl } from './shared'
 import type { Settings, Sticker } from './shared'
@@ -25,6 +25,16 @@ export default plugin<{ jsonStorage: Settings }>({
 		default: DefaultSettings,
 	},
 	start({ cleanup, jsonStorage, logger }) {
+		// Valenced switches a plugin off when it throws, so every patch is
+		// guarded: one that can't be applied on this Discord version is skipped.
+		const safe = (label: string, apply: () => void) => {
+			try {
+				apply()
+			} catch (e) {
+				logger.warn(`[FreeStickers] skipped ${label}: ${e}`)
+			}
+		}
+
 		/** Discord's own answer, from before our patch: can this sticker really be sent here? */
 		let realSendability: ((sticker: Sticker, channel: unknown) => number) | undefined
 
@@ -36,13 +46,11 @@ export default plugin<{ jsonStorage: Settings }>({
 					const orig = Utils.getStickerSendability
 					realSendability = (sticker, channel) =>
 						orig.call(Utils, sticker, store('UserStore')?.getCurrentUser?.(), channel)
-					cleanup(
-						instead(Utils, 'getStickerSendability', () => SENDABLE),
-						...(typeof Utils.isSendableSticker === 'function'
-							? [instead(Utils as Required<StickerUtils>, 'isSendableSticker', () => true)]
-							: []),
-					)
-					logger.log('[FreeStickers] sendability patched')
+					safe('sendability', () => cleanup(instead(Utils, 'getStickerSendability', () => SENDABLE)))
+					if (typeof Utils.isSendableSticker === 'function')
+						safe('isSendableSticker', () =>
+							cleanup(instead(Utils as Required<StickerUtils>, 'isSendableSticker', () => true)),
+						)
 				},
 				{ max: 1 },
 			),
@@ -50,7 +58,7 @@ export default plugin<{ jsonStorage: Settings }>({
 			// 2. Sending: a sticker Discord would refuse goes out as an image link.
 			getModules(
 				withProps<MessageActions>('sendMessage', 'sendStickers'),
-				Actions => {
+				Actions => safe('sendStickers', () => {
 					cleanup(
 						instead(Actions, 'sendStickers', async function (this: unknown, args: any[], orig: Fn) {
 							const [channelId, stickerIds, , extra] = args
@@ -86,35 +94,29 @@ export default plugin<{ jsonStorage: Settings }>({
 							return sent
 						}),
 					)
-				},
+				}),
 				{ max: 1 },
 			),
-		)
 
-		// 3. Backup for picker rows that read `available` (lost server boosts):
-		// sticker props are marked available when Discord creates the element.
-		for (const method of ['jsx', 'jsxs'] as const) {
-			cleanup(
-				instead(ReactJSXRuntime as any, method, function (this: unknown, args: any[], orig: Fn) {
-					const props = args[1]
-					if (props && typeof props === 'object') {
-						if (isSticker(props.sticker) && props.sticker.available === false)
-							args[1] = { ...props, sticker: { ...props.sticker, available: true } }
-						else if (
-							Array.isArray(props.stickers) &&
-							props.stickers.some((s: unknown) => isSticker(s) && s.available === false)
-						)
-							args[1] = {
-								...props,
-								stickers: props.stickers.map((s: unknown) =>
-									isSticker(s) ? { ...s, available: true } : s,
-								),
-							}
-					}
-					return Reflect.apply(orig, this, args)
-				}),
-			)
-		}
+			// 3. Picker rows: stickers from servers that lost boosts read `available`.
+			getModuleWithImportedPath<{ default: (props: { stickers?: unknown[] }) => unknown }>(
+				'modules/stickers/native/StickerPickerListRow.tsx',
+				Row =>
+					safe('picker row', () =>
+						cleanup(
+							before(Row, 'default', args => {
+								const props = args[0]
+								if (Array.isArray(props?.stickers))
+									args[0] = {
+										...props,
+										stickers: props.stickers.map(s => (isSticker(s) ? { ...s, available: true } : s)),
+									}
+								return args
+							}),
+						),
+					),
+			),
+		)
 	},
 	SettingsComponent,
 })
