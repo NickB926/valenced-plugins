@@ -1,5 +1,6 @@
 import { ToastActionCreators } from '@valenced/discord/actions'
 import { Clipboard } from '@valenced/externals/react-native-clipboard'
+import { ReactNative } from '@valenced/react'
 import { Stores } from '@valenced/discord/flux'
 import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
@@ -96,23 +97,20 @@ export default plugin<{ jsonStorage: Settings }>({
 		// Diagnostics: once per session, copy what we saw to the clipboard
 		// (the picker's props and Discord's sticker functions) and say so.
 		let rowSample: unknown
-		let reported = false
-		const sendReport = () => {
-			if (reported) return
-			reported = true
+		/** Report text: what we patched, Discord's sticker functions, a picker row sample. */
+		const reportText = () =>
+			JSON.stringify({ v: '1.3.0', status, found: [...new Set(found)], row: rowSample ?? null })
+		const showReport = () => {
+			const text = reportText()
 			try {
-				Clipboard.setString(
-					JSON.stringify({ v: '1.2.1', status, found: [...new Set(found)], row: rowSample }),
-				)
-				ToastActionCreators.open('nickb926.free-stickers.report', {
-					text: 'Free Stickers: report copied. Paste it to Claude.',
-				})
+				Clipboard.setString(text)
+			} catch {}
+			try {
+				ReactNative.Alert.alert('Free Stickers report (copied)', text)
 			} catch (e) {
 				logger.warn(`[FreeStickers] report: ${e}`)
 			}
 		}
-		const fallback = setTimeout(sendReport, 90_000)
-		cleanup(() => clearTimeout(fallback))
 		const sampleRow = (props: any) => {
 			if (rowSample || !props || typeof props !== 'object') return
 			const first = Array.isArray(props.stickers) ? props.stickers[0] : props.sticker
@@ -121,7 +119,6 @@ export default plugin<{ jsonStorage: Settings }>({
 				sticker: first && typeof first === 'object' ? safeKeys(first) : typeof first,
 				available: first?.available,
 			}
-			setTimeout(sendReport, 3000)
 		}
 
 		// Record an error without letting it reach Valenced (which would turn the plugin off).
@@ -270,6 +267,18 @@ export default plugin<{ jsonStorage: Settings }>({
 					withProps<MessageActions>('sendMessage', 'sendStickers'),
 					guard('sending', (Actions: MessageActions) =>
 						safe('sending', () => {
+							cleanup(
+								// Typing "fsreport" shows the diagnostic report instead of sending.
+								instead(Actions, 'sendMessage', function (this: unknown, args: any[], orig: Fn) {
+									const msg = args[1]
+									const content = typeof msg === 'string' ? msg : msg?.content
+									if (typeof content === 'string' && content.trim().toLowerCase() === 'fsreport') {
+										showReport()
+										return Promise.resolve()
+									}
+									return Reflect.apply(orig, this, args)
+								}),
+							)
 							cleanup(
 								instead(
 									Actions,
