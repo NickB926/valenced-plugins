@@ -17,7 +17,7 @@ Then install the plugins you want from it. Updates come through the same reposit
 | Plugin | What it does |
 | --- | --- |
 | **Instagram Embed Fix** | Rewrites instagram.com links you send to your embed server (default `instaview-embed.vercel.app`, changeable in settings) so they show proper previews. |
-| **Hide Chat Buttons** | Hides the gift button, the microphone (voice message) button, custom typing indicators and call buttons at the top of DMs and on profiles. Each can be switched back on in settings. |
+| **Hide Chat Buttons** | Hides the gift button, the microphone (voice message) button, custom typing indicators and call buttons at the top of DMs and on profiles, and Quest banners. Each can be switched back on in settings. |
 | **Toast Fix** | Converts old-style pop-ups to the format newer Discord (359+) expects, so code that still uses the old format doesn't crash the app. |
 | **Free Stickers** | Unlocks every sticker in the picker. Stickers you couldn't normally send are posted as an image link (shows as a picture in chat). Animated Lottie stickers can't be sent this way. |
 | **Themes+ Loader** | Loads a Kettu/Vendetta theme from its link the way Kettu did: translates old color names for new Discord, fixes GitHub image links, and applies its Themes+ icon colors. |

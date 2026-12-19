@@ -6,7 +6,7 @@ import { after, instead } from '@valenced/patcher'
 import { cloneElement } from 'react'
 import { React, ReactJSXRuntime } from '@valenced/react'
 import SettingsComponent from './settings'
-import { DefaultSettings } from './shared'
+import { DefaultSettings, hiddenQuests } from './shared'
 import type { Settings } from './shared'
 
 const D = 'modules/chat_input/native/'
@@ -22,6 +22,26 @@ const PATHS = {
 }
 
 const Nothing = () => null
+
+// Quest promos are found by component name, but only "leaf" pieces: anything
+// that wraps other content (children) or sounds like app plumbing is left
+// alone, so hiding can never take the rest of the app with it.
+const PLUMBING =
+	/Provider|Context|Store|Manager|Navigator|Navigation|Root|Router|Listener|Effect|Handler|Tracker|Wrapper|Boundary|Portal|Layer|Host|Gate|Init|Loader|Sync|Subscri|Request|Question/i
+const questNames = new WeakMap<object, string | null>()
+function questName(type: any): string | null {
+	if (typeof type !== 'function' && (typeof type !== 'object' || type === null)) return null
+	const cached = questNames.get(type)
+	if (cached !== undefined) return cached
+	let name = ''
+	try {
+		const inner = type.type ?? type.render
+		name = String(type.displayName || type.name || inner?.displayName || inner?.name || '')
+	} catch {}
+	const result = /Quest/.test(name) && !PLUMBING.test(name) ? name : null
+	questNames.set(type, result)
+	return result
+}
 
 const isPressable = (n: any) => isEl(n) && typeof n.props.onPress === 'function'
 
@@ -108,7 +128,15 @@ export default plugin<{ jsonStorage: Settings }>({
 				instead(ReactJSXRuntime as any, method, function (this: unknown, args: any[], orig: any) {
 					const type = args[0]
 					if (type) {
-						const { gift, voice } = s()
+						const { gift, voice, quests } = s()
+						if (quests && typeof type !== 'string') {
+							const props = args[1]
+							const name = questName(type)
+							if (name && (props == null || props.children == null)) {
+								hiddenQuests.add(name)
+								return React.createElement(Nothing, { key: args[2] ?? props?.key })
+							}
+						}
 						if (gift && (type === C.rightActions || type === C.actions)) {
 							args[1] = { ...args[1], shouldShowGiftButton: false }
 						} else if (voice && type === C.sendButton) {
