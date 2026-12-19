@@ -11,7 +11,7 @@ const { TableRowGroup, TableSwitchRow, Text } = Design
 type Props = ComponentProps<PluginSettingsComponent<{ jsonStorage: Settings }>>
 
 export default function SettingsComponent({ api: { jsonStorage: storage } }: Props) {
-	const { gift, voice, typing, call, video, profileCall, quests } = { ...DefaultSettings, ...storage.use() }
+	const { gift, voice, typing, call, video, profileCall } = { ...DefaultSettings, ...storage.use() }
 
 	return (
 		<ScrollView>
@@ -48,14 +48,6 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 						subLabel="The camera icon next to it."
 						value={video}
 						onValueChange={(video: boolean) => storage.set({ video })}
-					/>
-				</TableRowGroup>
-				<TableRowGroup title="Promos">
-					<TableSwitchRow
-						label="Hide Quest banners"
-						subLabel='The "Get Reward!" Quest ads Discord shows around the app.'
-						value={quests}
-						onValueChange={(quests: boolean) => storage.set({ quests })}
 					/>
 				</TableRowGroup>
 				<TableRowGroup title="Profiles">

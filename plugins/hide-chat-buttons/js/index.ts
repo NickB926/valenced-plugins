@@ -23,22 +23,6 @@ const PATHS = {
 
 const Nothing = () => null
 
-/** Whether a component is one of Discord's Quest promos, judged by its name. */
-const questCache = new WeakMap<object, boolean>()
-function isQuestComponent(type: any): boolean {
-	if (typeof type !== 'function' && (typeof type !== 'object' || type === null)) return false
-	const hit = questCache.get(type)
-	if (hit !== undefined) return hit
-	let name = ''
-	try {
-		const inner = type.type ?? type.render ?? type
-		name = `${type.displayName ?? ''} ${type.name ?? ''} ${inner?.displayName ?? ''} ${inner?.name ?? ''}`
-	} catch {}
-	const result = /Quest/.test(name) && !/Request|Question/i.test(name)
-	questCache.set(type, result)
-	return result
-}
-
 const isPressable = (n: any) => isEl(n) && typeof n.props.onPress === 'function'
 
 /**
@@ -124,9 +108,7 @@ export default plugin<{ jsonStorage: Settings }>({
 				instead(ReactJSXRuntime as any, method, function (this: unknown, args: any[], orig: any) {
 					const type = args[0]
 					if (type) {
-						const { gift, voice, quests } = s()
-						if (quests && typeof type !== 'string' && isQuestComponent(type))
-							return React.createElement(Nothing, { key: args[2] ?? args[1]?.key })
+						const { gift, voice } = s()
 						if (gift && (type === C.rightActions || type === C.actions)) {
 							args[1] = { ...args[1], shouldShowGiftButton: false }
 						} else if (voice && type === C.sendButton) {
