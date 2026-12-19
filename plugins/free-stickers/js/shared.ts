@@ -37,3 +37,6 @@ export function isSticker(v: unknown): v is Sticker {
 
 /** Which patches applied this session (shown in settings for troubleshooting). */
 export const status: Record<string, string> = {}
+
+/** Sticker functions found in Discord this session (for the report). */
+export const found: string[] = []

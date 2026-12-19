@@ -2,10 +2,10 @@ import { ToastActionCreators } from '@valenced/discord/actions'
 import { Stores } from '@valenced/discord/flux'
 import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
+import { createFilterGenerator, withProps } from '@valenced/modules/finders/filters'
 import { before, instead } from '@valenced/patcher'
 import SettingsComponent from './settings'
-import { DefaultSettings, isSticker, status, stickerUrl } from './shared'
+import { DefaultSettings, found, isSticker, status, stickerUrl } from './shared'
 import type { Settings, Sticker } from './shared'
 
 // Discord's StickerSendability: 0 SENDABLE, 1 SENDABLE_WITH_PREMIUM,
@@ -55,6 +55,34 @@ function unlockProps(props: any) {
 	return out
 }
 
+/** What a sticker-related export should answer so nothing is locked, or undefined to leave it. */
+function unlockedAnswer(key: string): unknown {
+	if (!/sticker/i.test(key)) return undefined
+	if (/Sendability$/i.test(key)) return SENDABLE
+	if (/(Locked|Lock)$|^(is|should|show)\w*Lock/i.test(key)) return false
+	if (/^(should|show)\w*(Upsell|Nitro|Premium)/i.test(key)) return false
+	if (/^(is|can|has)\w*(Sendable|Send|Use|Access|Available)|Everywhere$|^isSendableSticker/i.test(key)) return true
+	return undefined
+}
+
+/** Interesting for the report: sticker functions that sound like permission checks. */
+const REPORT_RE = /sticker.*(sendab|lock|premium|nitro|canuse|use|avail|upsell|everywhere|permission)|(sendab|lock|premium|nitro|canuse|avail|upsell|everywhere|permission).*sticker/i
+
+function safeKeys(m: unknown): string[] {
+	try {
+		return m && typeof m === 'object' ? Object.keys(m) : []
+	} catch {
+		return []
+	}
+}
+
+/** Modules exporting at least one function whose name decides a sticker lock. */
+const withStickerChecks = createFilterGenerator<[]>(
+	(_args, _id, exports: any) =>
+		safeKeys(exports).some(k => REPORT_RE.test(k) || unlockedAnswer(k) !== undefined),
+	() => 'nickb926.free-stickers.stickerChecks',
+)
+
 export default plugin<{ jsonStorage: Settings }>({
 	jsonStorage: {
 		load: true,
@@ -62,6 +90,7 @@ export default plugin<{ jsonStorage: Settings }>({
 	},
 	start({ cleanup, jsonStorage, logger, plugin: self }) {
 		for (const k of Object.keys(status)) delete status[k]
+		found.length = 0
 
 		// Record an error without letting it reach Valenced (which would turn the plugin off).
 		const report = (label: string, e: unknown) => {
@@ -120,26 +149,11 @@ export default plugin<{ jsonStorage: Settings }>({
 						continue
 					}
 					if (typeof fn !== 'function') continue
-					if (/^getStickerSendability$|StickerSendability$/i.test(key))
-						safe(`${label}.${key}`, () =>
-							cleanup(instead(mod, key, () => SENDABLE)),
-						)
-					else if (
-						/^(isSendableSticker|canUseSticker|isStickerSendable|canSendSticker)/i.test(
-							key,
-						)
-					)
-						safe(`${label}.${key}`, () =>
-							cleanup(instead(mod, key, () => true)),
-						)
-					else if (
-						/^(isStickerLocked|isLockedSticker|shouldShowStickerLock)/i.test(
-							key,
-						)
-					)
-						safe(`${label}.${key}`, () =>
-							cleanup(instead(mod, key, () => false)),
-						)
+					const answer = unlockedAnswer(key)
+					if (REPORT_RE.test(key) || answer !== undefined)
+						found.push(`${key}${answer === undefined ? '' : ` → ${answer}`}`)
+					if (answer === undefined) continue
+					safe(key, () => cleanup(instead(mod, key, () => answer)))
 				}
 			}
 
@@ -179,6 +193,12 @@ export default plugin<{ jsonStorage: Settings }>({
 					{
 						max: 3,
 					},
+				),
+				// 2b. Scan: any module with sticker lock checks, whatever it's called.
+				getModules(
+					withStickerChecks(),
+					guard('scan', m => patchSendabilityFns('scan', m)),
+					{ max: 40 },
 				),
 				getModuleWithImportedPath<any>(
 					'modules/stickers/StickersUtils.tsx',
