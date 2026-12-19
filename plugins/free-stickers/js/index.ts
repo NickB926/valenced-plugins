@@ -90,7 +90,20 @@ export default plugin<{ jsonStorage: Settings }>({
 		load: true,
 		default: DefaultSettings,
 	},
-	start({ cleanup, jsonStorage, logger, plugin: self }) {
+	start({ cleanup: registerCleanup, jsonStorage, logger, plugin: self }) {
+		// Valenced switches a plugin off (and saves that) if one of its cleanups
+		// throws while Discord closes, and the error is lost with the app. So no
+		// cleanup of ours may ever throw or reject.
+		const cleanup = (...fns: Array<(() => unknown) | undefined | null>) =>
+			registerCleanup(
+				...fns.map(fn => () => {
+					try {
+						const r = typeof fn === 'function' ? fn() : undefined
+						if (r && typeof (r as Promise<unknown>).then === 'function')
+							return (r as Promise<unknown>).catch(() => {})
+					} catch {}
+				}),
+			)
 		for (const k of Object.keys(status)) delete status[k]
 		found.length = 0
 
@@ -99,7 +112,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		let rowSample: unknown
 		/** Report text: what we patched, Discord's sticker functions, a picker row sample. */
 		const reportText = () =>
-			JSON.stringify({ v: '1.3.1', status, found: [...new Set(found)], row: rowSample ?? null })
+			JSON.stringify({ v: '1.3.2', status, found: [...new Set(found)], row: rowSample ?? null })
 		const showReport = () => {
 			const text = reportText()
 			try {
