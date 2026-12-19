@@ -34,3 +34,6 @@ export function isSticker(v: unknown): v is Sticker {
 		typeof (v as Sticker).format_type === 'number'
 	)
 }
+
+/** Which patches applied this session (shown in settings for troubleshooting). */
+export const status: Record<string, string> = {}

@@ -5,7 +5,7 @@
 	"description": "Unlocks every sticker in the picker. Stickers you couldn't normally send are posted as an image link instead.",
 	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
 	"icon": "StickerIcon",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"dependencies": {
 		"valenced.api": { "version": ">=1 <2" },
 		"discord": { "version": "*" }

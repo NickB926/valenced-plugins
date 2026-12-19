@@ -1,7 +1,7 @@
 import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { ScrollView } from 'react-native'
-import { DefaultSettings, SIZES } from './shared'
+import { DefaultSettings, SIZES, status } from './shared'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Settings } from './shared'
@@ -40,6 +40,13 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 				<Text variant="body-sm/medium" color="text-muted">
 					Stickers you can already use are sent normally. Others are posted as an image link, which shows as a picture in chat.
 				</Text>
+				<TableRowGroup title="Status (screenshot this if stickers are still locked)">
+					{Object.keys(status).length ? (
+						Object.entries(status).map(([k, v]) => <TableRow key={k} label={`${v === 'on' ? '✅' : '❌'} ${k}`} subLabel={v === 'on' ? undefined : v} />)
+					) : (
+						<TableRow label="Nothing patched yet. Restart Discord with the plugin on." />
+					)}
+				</TableRowGroup>
 			</Page>
 		</ScrollView>
 	)
