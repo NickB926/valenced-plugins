@@ -90,7 +90,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		load: true,
 		default: DefaultSettings,
 	},
-	start({ cleanup: registerCleanup, jsonStorage, logger, plugin: self }) {
+	start({ cleanup: registerCleanup, jsonStorage, logger }) {
 		// Valenced switches a plugin off (and saves that) if one of its cleanups
 		// throws while Discord closes, and the error is lost with the app. So no
 		// cleanup of ours may ever throw or reject.
@@ -112,7 +112,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		let rowSample: unknown
 		/** Report text: what we patched, Discord's sticker functions, a picker row sample. */
 		const reportText = () =>
-			JSON.stringify({ v: '1.3.2', status, found: [...new Set(found)], row: rowSample ?? null })
+			JSON.stringify({ v: '1.3.3', status, found: [...new Set(found)], row: rowSample ?? null })
 		const showReport = () => {
 			const text = reportText()
 			try {
@@ -138,9 +138,6 @@ export default plugin<{ jsonStorage: Settings }>({
 		const report = (label: string, e: unknown) => {
 			status[label] = `failed: ${e instanceof Error ? e.message : e}`
 			logger.warn(`[FreeStickers] ${label}: ${e}`)
-			try {
-				self.reportError(e)
-			} catch {}
 		}
 		/** Wraps a finder callback so a throw inside it is recorded, not fatal. */
 		const guard =
@@ -214,6 +211,12 @@ export default plugin<{ jsonStorage: Settings }>({
 					if (REPORT_RE.test(key) || answer !== undefined)
 						found.push(`${key}${answer === undefined ? '' : ` → ${answer}`}`)
 					if (answer === undefined) continue
+					// Locked-down exports (read-only) can't be patched; skip them quietly.
+					const desc = Object.getOwnPropertyDescriptor(mod, key)
+					if (desc && !desc.writable && !desc.configurable && !desc.set) {
+						status[key] = 'skipped (read-only)'
+						continue
+					}
 					safe(key, () => cleanup(instead(mod, key, () => answer)))
 				}
 			}
