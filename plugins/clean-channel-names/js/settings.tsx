@@ -36,7 +36,7 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 					{EXAMPLES.map(e => `${e}  →  ${cleanName(e, s)}`).join('\n')}
 				</Text>
 				<Text variant="body-sm/medium" color="text-muted">
-					{`Channel names found: ${stats.found} (${stats.changed} cleaned) via ${stats.source || 'nothing yet'}`}
+					{`Servers: ${stats.guilds} · channels from data: ${stats.found} (${stats.changed} cleaned) via ${stats.source || 'nothing'} · seen on screen: ${stats.learned}`}
 				</Text>
 				<Text variant="body-sm/medium" color="text-muted">
 					Only changes what you see; real channel names stay the same. Switch channels or servers if a name hasn't updated yet.

@@ -82,4 +82,4 @@ export function cleanName(name: string, s: Settings): string {
 }
 
 /** How many channel names were found / changed this session (shown in settings). */
-export const stats = { found: 0, changed: 0, source: '' }
+export const stats = { found: 0, changed: 0, source: '', guilds: 0, learned: 0 }

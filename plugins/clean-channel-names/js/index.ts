@@ -19,6 +19,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		/** Original channel name (and "#name") → cleaned, only for names that change. */
 		let names = new Map<string, string>()
 		let dirty = true
+		let version = 0
 		let builtAt = 0
 
 		const rebuild = () => {
@@ -30,8 +31,23 @@ export default plugin<{ jsonStorage: Settings }>({
 			try {
 				const Channels = store('ChannelStore')
 				const Guilds = store('GuildStore')
-				const guildIds: string[] =
-					Guilds?.getGuildIds?.() ?? Object.keys(Guilds?.getGuilds?.() ?? {})
+				const ids = new Set<string>()
+				const take = (v: unknown) => {
+					try {
+						const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v) : []
+						for (const g of list as any[]) {
+							const id = typeof g === 'string' ? g : g?.id
+							if (typeof id === 'string') ids.add(id)
+						}
+					} catch {}
+				}
+				take(Guilds?.getGuildIds?.())
+				take(Guilds?.getGuilds?.())
+				take(Guilds?.getGuildsArray?.())
+				take(store('SortedGuildStore')?.getFlattenedGuildIds?.())
+				take(store('SortedGuildStore')?.getGuildIds?.())
+				const guildIds = [...ids]
+				stats.guilds = guildIds.length
 				const add = (name: unknown) => {
 					if (typeof name !== 'string' || !name || next.has(name)) return
 					const clean = cleanName(name, s)
@@ -74,13 +90,46 @@ export default plugin<{ jsonStorage: Settings }>({
 			} catch (e) {
 				logger.warn(`[CleanChannelNames] couldn't read channels: ${e}`)
 			}
+			for (const n of learned) {
+				const clean = cleanName(n, s)
+				if (clean !== n) {
+					next.set(n, clean)
+					next.set(`#${n}`, `#${clean}`)
+				}
+			}
 			names = next
 			version++
+		}
+
+		/** Channel records seen in props: learn their names (never modify them). */
+		const learned = new Set<string>()
+		const learn = (o: any) => {
+			try {
+				if (
+					o &&
+					typeof o === 'object' &&
+					typeof o.name === 'string' &&
+					typeof o.id === 'string' &&
+					/^\d{15,}$/.test(o.id) &&
+					typeof o.type === 'number' &&
+					!learned.has(o.name)
+				) {
+					learned.add(o.name)
+					const clean = cleanName(o.name, settings())
+					if (clean !== o.name) {
+						names.set(o.name, clean)
+						names.set(`#${o.name}`, `#${clean}`)
+						version++
+					}
+					stats.learned = learned.size
+				}
+			} catch {}
 		}
 
 		const markDirty = () => {
 			dirty = true
 		}
+		cleanup(jsonStorage.subscribe(() => learned.clear()))
 		for (const name of ['ChannelStore', 'GuildStore']) {
 			const s = store(name)
 			if (typeof s?.addChangeListener === 'function') {
@@ -92,7 +141,6 @@ export default plugin<{ jsonStorage: Settings }>({
 
 		// Lists of row data (the channel list) get their names swapped inside, on
 		// copies, cached per list so the same input always gives the same output.
-		let version = 0
 		const listCache = new WeakMap<object, { version: number; out: unknown }>()
 		const isWalkable = (o: any) =>
 			o !== null &&
@@ -151,6 +199,8 @@ export default plugin<{ jsonStorage: Settings }>({
 					const props = args[1]
 					if (props && typeof props === 'object') {
 						if (dirty && (Date.now() - builtAt > 2000 || !names.size)) rebuild()
+						learn(props.channel)
+						learn(props.thread)
 						if (names.size) {
 							let changed: Record<string, unknown> | undefined
 							for (const key in props) {
