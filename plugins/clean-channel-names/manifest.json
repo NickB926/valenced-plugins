@@ -5,7 +5,7 @@
 	"description": "Shows every channel name in Discord's normal font: fancy Unicode letters become plain text, and emojis and decorations are removed. Only changes what you see.",
 	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
 	"icon": "TextIcon",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"dependencies": {
 		"valenced.api": { "version": ">=1 <2" },
 		"discord": { "version": "*" }

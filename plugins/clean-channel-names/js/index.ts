@@ -75,6 +75,7 @@ export default plugin<{ jsonStorage: Settings }>({
 				logger.warn(`[CleanChannelNames] couldn't read channels: ${e}`)
 			}
 			names = next
+			version++
 		}
 
 		const markDirty = () => {
@@ -89,11 +90,57 @@ export default plugin<{ jsonStorage: Settings }>({
 		}
 		cleanup(jsonStorage.subscribe(markDirty))
 
+		// Lists of row data (the channel list) get their names swapped inside, on
+		// copies, cached per list so the same input always gives the same output.
+		let version = 0
+		const listCache = new WeakMap<object, { version: number; out: unknown }>()
+		const isWalkable = (o: any) =>
+			o !== null &&
+			typeof o === 'object' &&
+			o.$$typeof === undefined &&
+			!(o instanceof Date) &&
+			!(o instanceof Map) &&
+			!(o instanceof Set)
+
+		const deep = (v: any, depth: number, budget: { n: number }): any => {
+			if (typeof v === 'string') return names.get(v) ?? v
+			if (depth > 4 || --budget.n < 0 || !isWalkable(v)) return v
+			if (Array.isArray(v)) {
+				let out: any[] | undefined
+				for (let i = 0; i < v.length; i++) {
+					const n = deep(v[i], depth + 1, budget)
+					if (n !== v[i]) (out ??= v.slice())[i] = n
+				}
+				return out ?? v
+			}
+			let copy: any
+			for (const key of Object.keys(v)) {
+				if (key === 'style') continue
+				let val: unknown
+				try {
+					val = v[key]
+				} catch {
+					continue
+				}
+				if (typeof val === 'function') continue
+				const n = deep(val, depth + 1, budget)
+				if (n !== val) {
+					copy ??= Object.assign(Object.create(Object.getPrototypeOf(v)), v)
+					copy[key] = n
+				}
+			}
+			return copy ?? v
+		}
+
 		const swap = (v: unknown): unknown => {
 			if (typeof v === 'string') return names.get(v) ?? v
-			if (Array.isArray(v) && v.some(x => typeof x === 'string' && names.has(x)))
-				return v.map(x => (typeof x === 'string' ? (names.get(x) ?? x) : x))
-			return v
+			if (!Array.isArray(v) || !v.length) return v
+			if (v.every(x => typeof x === 'string')) return deep(v, 0, { n: 50 })
+			const hit = listCache.get(v)
+			if (hit && hit.version === version) return hit.out
+			const out = deep(v, 0, { n: 2000 })
+			listCache.set(v, { version, out })
+			return out
 		}
 
 		// Channel names are drawn as text children (and sometimes a `title`/`name`
