@@ -55,7 +55,7 @@ const EMOJI =
 
 // Decorations popular in channel names: ・ ┃ │ ꒰꒱ ୨୧ ⋆ ˚ ₊ ⊹ ‧ • « » etc.
 const DECOR =
-	/[\u{2500}-\u{257F}\u{30FB}\u{FF65}\u{2022}\u{00B7}\u{2027}\u{22C6}\u{02DA}\u{208A}\u{208B}\u{22B9}\u{A830}-\u{A839}\u{A4F8}-\u{A4FF}\u{A490}-\u{A4CF}\u{0B68}\u{0B67}\u{FE31}\u{FE32}\u{FF5C}\u{00A6}\u{00AB}\u{00BB}\u{2039}\u{203A}\u{2E1D}\u{2E1C}\u{02D6}\u{2219}\u{2218}\u{2981}\u{29BF}\u{2726}-\u{2727}\u{2740}-\u{274B}\u{FE52}\u{3002}\u{FF61}\u{2234}\u{2235}\u{2058}\u{2059}\u{205B}\u{205C}\u{205D}\u{2E30}]/gu
+	/[\u{2500}-\u{257F}\u{30FB}\u{FF65}\u{2022}\u{00B7}\u{2027}\u{22C6}\u{02DA}\u{208A}\u{208B}\u{22B9}\u{A830}-\u{A839}\u{A4F8}-\u{A4FF}\u{A490}-\u{A4CF}\u{0B68}\u{0B67}\u{FE31}\u{FE32}\u{FF5C}\u{00A6}\u{00AB}\u{00BB}\u{2039}\u{203A}\u{2E1D}\u{2E1C}\u{02D6}\u{2219}\u{2218}\u{2981}\u{29BF}\u{2726}-\u{2727}\u{2740}-\u{274B}\u{FE52}\u{3002}\u{FF61}\u{2234}\u{2235}\u{2058}\u{2059}\u{205B}\u{205C}\u{205D}\u{2E30}\u{300C}-\u{300F}\u{3010}\u{3011}\u{3014}-\u{301B}\u{FF62}\u{FF63}\u{2E28}\u{2E29}\u{27E6}-\u{27EF}\u{2985}\u{2986}]/gu
 
 /** Channel name in plain text, or the original if nothing would be left. */
 export function cleanName(name: string, s: Settings): string {
@@ -80,3 +80,6 @@ export function cleanName(name: string, s: Settings): string {
 	out = out.trim()
 	return out.length ? out : name
 }
+
+/** How many channel names were found / changed this session (shown in settings). */
+export const stats = { found: 0, changed: 0, source: '' }

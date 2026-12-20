@@ -1,7 +1,7 @@
 import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { ScrollView } from 'react-native'
-import { cleanName, DefaultSettings } from './clean'
+import { cleanName, DefaultSettings, stats } from './clean'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Settings } from './clean'
@@ -34,6 +34,9 @@ export default function SettingsComponent({ api: { jsonStorage: storage } }: Pro
 				</TableRowGroup>
 				<Text variant="body-sm/medium" color="text-muted">
 					{EXAMPLES.map(e => `${e}  →  ${cleanName(e, s)}`).join('\n')}
+				</Text>
+				<Text variant="body-sm/medium" color="text-muted">
+					{`Channel names found: ${stats.found} (${stats.changed} cleaned) via ${stats.source || 'nothing yet'}`}
 				</Text>
 				<Text variant="body-sm/medium" color="text-muted">
 					Only changes what you see; real channel names stay the same. Switch channels or servers if a name hasn't updated yet.

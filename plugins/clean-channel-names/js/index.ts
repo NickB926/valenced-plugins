@@ -1,7 +1,7 @@
 import { Stores } from '@valenced/discord/flux'
 import { instead } from '@valenced/patcher'
 import { ReactJSXRuntime } from '@valenced/react'
-import { cleanName, DefaultSettings } from './clean'
+import { cleanName, DefaultSettings, stats } from './clean'
 import SettingsComponent from './settings'
 import type { Settings } from './clean'
 
@@ -40,10 +40,37 @@ export default plugin<{ jsonStorage: Settings }>({
 						next.set(`#${name}`, `#${clean}`)
 					}
 				}
-				for (const id of guildIds) {
-					const chans = Channels?.getMutableGuildChannelsForGuild?.(id) ?? {}
-					for (const c of Object.values<any>(chans)) add(c?.name)
+				let found = 0
+				const sources = new Set<string>()
+				const addAll = (list: unknown, source: string) => {
+					const items = Array.isArray(list) ? list : list && typeof list === 'object' ? Object.values(list) : []
+					for (const item of items as any[]) {
+						const c = item?.channel ?? item
+						if (typeof c?.name === 'string') {
+							found++
+							sources.add(source)
+							add(c.name)
+						}
+					}
 				}
+				const GuildChannels = store('GuildChannelStore')
+				for (const id of guildIds) {
+					try {
+						addAll(Channels?.getMutableGuildChannelsForGuild?.(id), 'mutable')
+					} catch {}
+					try {
+						const groups = GuildChannels?.getChannels?.(id)
+						if (groups && typeof groups === 'object')
+							for (const g of Object.values<any>(groups)) addAll(g, 'guildChannels')
+					} catch {}
+				}
+				// Whatever the store has loaded overall (threads, DMs' group names).
+				try {
+					addAll(Channels?.getMutableGuildChannels?.(), 'allGuild')
+				} catch {}
+				stats.found = found
+				stats.changed = next.size / 2
+				stats.source = [...sources].join(', ') || 'none'
 			} catch (e) {
 				logger.warn(`[CleanChannelNames] couldn't read channels: ${e}`)
 			}
@@ -79,9 +106,10 @@ export default plugin<{ jsonStorage: Settings }>({
 						if (dirty && (Date.now() - builtAt > 2000 || !names.size)) rebuild()
 						if (names.size) {
 							let changed: Record<string, unknown> | undefined
-							for (const key of ['children', 'title', 'name', 'channelName', 'accessibilityLabel']) {
+							for (const key in props) {
+								if (key === 'style' || key === 'key') continue
 								const v = props[key]
-								if (v == null) continue
+								if (typeof v !== 'string' && !Array.isArray(v)) continue
 								const n = swap(v)
 								if (n !== v) (changed ??= {})[key] = n
 							}
