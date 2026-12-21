@@ -1,0 +1,17 @@
+{
+	"format": 1,
+	"id": "nickb926.full-quality-images",
+	"name": "Full Quality Images",
+	"description": "Adds \"View icon / banner / avatar\" to the long-press menu of servers and users, opening the image in full quality (4096px, animated if it is).",
+	"author": "NickB926 (https://github.com/NickB926 \"GitHub\")",
+	"icon": "ImageIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": { "version": ">=1 <2" },
+		"discord": { "version": "*" },
+		"dev.tralwdwd.action-sheet-patcher": { "version": ">=1.0.0" }
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
